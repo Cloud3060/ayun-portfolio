@@ -5,17 +5,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f9f9f1">
+<script>
+// Choose the palette before loading styles, including when opened directly from disk.
+const ayunTheme=(()=>{
+ const root=document.documentElement;
+ const key='ayun.theme';
+ const system=matchMedia('(prefers-color-scheme: dark)');
+ const meta=document.querySelector('meta[name="theme-color"]');
+ let choice=null;
+ try{choice=localStorage.getItem(key)}catch{}
+ function updateButton(){
+  const button=document.getElementById('theme-toggle');
+  if(!button)return;
+  const night=root.dataset.theme==='dark';
+  button.setAttribute('aria-checked',String(night));
+  button.setAttribute('aria-label',root.lang==='en'?'Night mode':'夜间模式');
+  button.title=root.lang==='en'?(night?'Switch to light mode':'Switch to night mode'):(night?'切换到日间模式':'切换到夜间模式');
+ }
+ function apply(){
+  const night=choice==='dark'||(choice!=='light'&&system.matches);
+  root.dataset.theme=night?'dark':'light';
+  meta.content=night?'#10141e':'#f9f9f1';
+  updateButton();
+  document.dispatchEvent(new Event('ayun-themechange'));
+ }
+ function toggle(){
+  choice=root.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem(key,choice)}catch{}
+  apply();
+ }
+ apply();
+ system.addEventListener('change',()=>{if(!choice)apply()});
+ window.addEventListener('storage',e=>{
+  if(e.key===key||e.key===null){choice=e.newValue;apply()}
+ });
+ return {toggle,updateButton};
+})();
+</script>
 <title>阿云 AYUN · 游戏技术美术师</title>
 <link rel="icon" type="image/webp" href="assets/storm-pixel.webp">
 
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="layout.css?v=37138b0ff">
 <link rel="stylesheet" href="choices.css">
-<link rel="stylesheet" href="yun.css">
+<link rel="stylesheet" href="yun.css?v=b95861ad2">
 <link rel="stylesheet" href="visitor.css">
-<link rel="stylesheet" href="bolt-game.css">
+<link rel="stylesheet" href="bolt-game.css?v=0238057e0">
+<link rel="stylesheet" href="theme.css?v=37f8de737">
 </head>
 <body class="handheld">
+<div class="pixel-rain" aria-hidden="true">
+ <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+</div>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <symbol id="xp-bolt" viewBox="0 0 16 20"><path fill="currentColor" d="M5 0h10v3h-2v3h-2v1h5v4h-2v2h-2v2h-2v2H8v2H6v1H3v-4h1v-4H0V9h1V7h1V5h1V3h2Z"/><path fill="var(--charge,#ffe630)" d="M6 2h6v1h-1v2h-1v2H8v2h6v1h-2v2h-2v2H8v2H6v-1h1v-5H3V8h1V6h1V4h1Z"/></symbol>
  <symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h17m-8-8 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
@@ -44,6 +85,19 @@
    <a href="#about"><span data-en="About me">关于我</span></a>
   </nav>
   <div class="util">
+   <button id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="夜间模式">
+    <svg aria-hidden="true" viewBox="0 0 20 20" shape-rendering="crispEdges">
+     <g class="moon-pixel">
+      <path d="M7 1h4v2H9v2H8v4h1v2h2v1h2v1h4v-1h2v2h-1v2h-2v1h-2v1H7v-1H5v-1H3v-2H2v-2H1V7h1V5h2V3h2V2h1Z"/>
+      <path d="M15 2h1v2h2v1h-2v2h-1V5h-2V4h2ZM12 8h2v2h-2Z"/>
+     </g>
+     <g class="sun-pixel">
+      <path d="M9 0h2v3H9ZM9 17h2v3H9ZM0 9h3v2H0ZM17 9h3v2h-3ZM3 2h2v1h1v2H4V4H3ZM14 3h1V2h2v2h-1v1h-2ZM3 16h1v-1h2v2H5v1H3ZM14 15h2v1h1v2h-2v-1h-1Z"/>
+      <path d="M8 5h4v1h2v2h1v4h-1v2h-2v1H8v-1H6v-2H5V8h1V6h2Z"/>
+      <path fill="#fffbd4" d="M8 7h2v1H9v1H8v1H7V8h1Z"/>
+     </g>
+    </svg>
+   </button>
    <button class="locale" type="button" aria-label="Switch to English"><span>中</span><i>/</i><span>EN</span></button>
    <button class="contact" type="button" data-contact><span data-en="Contact">联系我</span><svg><use href="#arr"/></svg></button>
    <button id="menu" aria-label="菜单" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
@@ -120,7 +174,28 @@
     <div class="minor"><i></i> PLAYER PROFILE</div>
     <h2 data-en="I’m Ayun.">我是阿云。</h2>
     <p data-en="I’m a technical artist for games. The character 雲 on the console means cloud. The little thundercloud is my pixel signature.">我做游戏技术美术。掌机上的「雲」取自我的名字，屏幕里的乌云闪电是我的像素签名。</p>
-    <button class="action" data-contact><span data-en="Get in touch">联系我</span><svg><use href="#arr"/></svg></button>
+    <button class="quest-contact" type="button" data-contact aria-haspopup="dialog" aria-controls="contact-card">
+     <span class="quest-face">
+      <svg class="quest-sword" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges">
+       <!-- Silver blade with a blue bevel. Each unit is one sprite pixel. -->
+       <path fill="currentColor" d="M18 1h5v5h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H7v-5h1v-1h1v-1h1V9h1V8h1V7h1V6h1V5h1V4h1V3h1V2h1Z"/>
+       <path fill="#8fb8dd" d="M18 2h4v4h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H9v-4h1v-1h1v-1h1V9h1V8h1V7h1V6h1V5h1V4h1Z"/>
+       <path fill="#fff" d="M18 2h4v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H8v-2h1v-1h1v-1h1V9h1V8h1V7h1V6h1V5h1V4h1V3h1Z"/>
+       <path fill="#d2f5ff" d="M21 3h1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1V9h1V8h1V7h1V6h1V5h1V4h1Z"/>
+       <!-- Wrapped grip, brass guard and ruby. -->
+       <path fill="currentColor" d="M7 13h4v4h-1v1H9v1H8v1H7v2H6v1H2v-1H1v-4h1v-1h2v-1h1v-1h1v-1h1Z"/>
+       <path fill="#aa6251" d="M4 18h1v-1h1v-1h1v-1h1v1h1v1H8v1H7v1H6v1H5v-1H4Z"/>
+       <path fill="#56354a" d="M5 18h2v1H5Zm2-2h2v1H7Z"/>
+       <path fill="currentColor" d="M3 8h4v2h1v1h1v1h3v3h1v1h1v1h2v4h-4v-1h-1v-2h-1v-1H7v-3H6v-1H4v-1H3Z"/>
+       <path fill="#ffb22c" d="M4 9h2v2h1v1h1v1H6v-1H4Zm7 7h1v1h1v1h2v2h-3v-2h-1ZM2 19h1v-1h1v1h1v1h1v1H5v1H2Z"/>
+       <path fill="#ffe634" d="M4 9h2v2H4Zm2 2h1v1H6Zm6 7h2v1h-2ZM2 19h2v2H2Z"/>
+       <path fill="#ff5139" d="M8 13h3v3H8Z"/><path fill="#fff" d="M8 13h1v1H8ZM4 9h1v1H4Z"/>
+       <path class="sword-glint" fill="currentColor" d="M9 0h1v2h1v1h2v1h-2v1h-1v2H9V5H8V4H6V3h2V2h1Z"/>
+      </svg>
+      <span data-en="Get in touch">联系我</span>
+      <svg class="quest-arrow" aria-hidden="true" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h6v6H7V2H6v1H5v1H4v1H3v1H2v1H1v1H0V6h1V5h1V4h1V3h1V2h1V1H2Z"/></svg>
+     </span>
+    </button>
    </div>
   </div>
  </section>
@@ -147,8 +222,8 @@
  <div class="slot-end" id="slot-end"></div>
 </dialog>
 <script>const identity={roman:"AYUN",title:document.title};</script>
-<script src="bolt-sky.js"></script>
-<script src="bolt-game.js"></script>
+<script src="bolt-sky.js?v=38bb9da0b"></script>
+<script src="bolt-game.js?v=923cb9799"></script>
 <script src="visitor.js"></script>
 <script>'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
@@ -332,13 +407,21 @@ window.addEventListener('popstate',()=>{
 });
 window.addEventListener('scroll',track,{passive:true});
 window.addEventListener('resize',track);
+$('#theme-toggle').onclick=ayunTheme.toggle;
+ayunTheme.updateButton();
 $('.locale').onclick=()=>{
+ const readingProfile=!current && ($('#nav a[href="#about"]').hasAttribute('aria-current') ||
+   (location.hash==='#about' && $('#about').getBoundingClientRect().top < innerHeight));
  en=!en;document.documentElement.lang=en?'en':'zh-CN';
+ ayunTheme.updateButton();
  $('.locale').setAttribute('aria-label',t('Switch to English','切换至中文'));
  $('#menu').setAttribute('aria-label',t('菜单','Menu'));
  $('[data-close]').setAttribute('aria-label',t('关闭','Close'));
  $$('[data-en]').forEach(n=>{if(!n.dataset.zh)n.dataset.zh=n.textContent;n.textContent=en?n.dataset.en:n.dataset.zh});
- cards();if(current)detail(current);track();
+ cards();
+ if(current)detail(current);
+ else if(readingProfile)requestAnimationFrame(()=>{if(!current)goSection('#about',false)});
+ track();
 };
 const modal=$('#contact-card');
 $$('[data-contact]').forEach(button=>button.onclick=()=>{
@@ -382,7 +465,7 @@ if(!current&&!motion.matches&&scrollY<30){
  });
 }
 </script>
-<script src="handheld.js"></script>
+<script src="handheld.js?v=445ff4867"></script>
 <script>window.mountHandheld(document.getElementById('stage'));</script>
 <script>(function speedPanel(){
   if(new URLSearchParams(location.search).get('speed')!=='1')return;

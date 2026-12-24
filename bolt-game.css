@@ -9,8 +9,10 @@
 #home.is-playing .strip {min-height:56px}
 #arcade {
   --lcd-ink:#142517;
+  --lcd-sky:#b8fa39;
+  --lcd-shadow:#f6ffd7;
   position:absolute;inset:0;isolation:isolate;overflow:hidden;
-  background:#b8fa39;color:var(--lcd-ink);
+  background:var(--lcd-sky);color:var(--lcd-ink);
   -webkit-user-select:none;user-select:none;
 }
 #bolt-sky,#arcade:after {display:block;position:absolute;inset:0;width:100%;height:100%}
@@ -37,7 +39,7 @@
 .bolt-track i {display:block;background:currentColor;height:100%;transform-origin:left center}
 .bolt-track:after {
   content:"";position:absolute;inset:1px;
-  background:linear-gradient(90deg,transparent calc(100% - 3px),#b8fa39 0) 0 0 / 6.666667% 100%
+  background:linear-gradient(90deg,transparent calc(100% - 3px),var(--lcd-sky) 0) 0 0 / 6.666667% 100%
 }
 .bolt-clock b {min-width:2.1em;text-align:right}
 .bolt-speed {display:flex;align-items:center;gap:.2em;min-width:4.2em;font-size:1.1em}
@@ -53,11 +55,11 @@
 }
 #arcade[data-mode=running] .bolt-message {display:none}
 #bolt-title {line-height:1;display:flex;align-items:center;justify-content:center}
-#bolt-title svg {width:auto;height:min(7.25vw,17svh,118px);max-width:94vw;overflow:visible;filter:drop-shadow(.04em .13em 0 #f6ffd7)}
+#bolt-title svg {width:auto;height:min(7.25vw,17svh,118px);max-width:94vw;overflow:visible;filter:drop-shadow(.04em .13em 0 var(--lcd-shadow))}
 #bolt-title .bolt-glyph {fill:var(--ink)}
 #bolt-count {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #arcade[data-mode=countdown] #bolt-title svg {
-  height:min(22vw,19svh,118px);width:auto;filter:drop-shadow(0 4px 0 #f6ffd7)
+  height:min(22vw,19svh,118px);width:auto;filter:drop-shadow(0 4px 0 var(--lcd-shadow))
 }
 #arcade[data-mode=countdown] #bolt-tip {
   position:absolute;top:100%;width:100%;margin:clamp(8px,1.5svh,16px) 0 0;
@@ -99,6 +101,20 @@
 /* Keep the playfield in view when the browser scrolls a control into focus. */
 #arcade-controls button {scroll-margin-block-start:calc(100svh - var(--deck-space,72px) - 12px)}
 #arcade-controls button:focus-visible {outline:2px solid var(--paper);outline-offset:3px}
+[data-theme=dark] #arcade {
+  --lcd-ink:#f5f9ff;
+  --lcd-sky:#161935;
+  --lcd-shadow:#090e24;
+}
+[data-theme=dark] #arcade:before {border-color:#333d60}
+[data-theme=dark] #bolt-title .bolt-glyph {fill:var(--lime)}
+[data-theme=dark] #arcade :is(.bolt-track,#bolt-score,#to-save) {color:var(--lime)}
+[data-theme=dark] #arcade[data-mode=running].high-speed .bolt-speed,
+[data-theme=dark] #arcade[data-mode=running].last-seconds .bolt-clock,
+[data-theme=dark] #arcade.bomb-hit #bolt-score {color:#ff927a;text-shadow:none}
+[data-theme=dark] .bolt-message {text-shadow:0 2px var(--lcd-shadow)}
+[data-theme=dark] .bolt-move:disabled {background:#171e2c;border-color:#334059;box-shadow:0 2px #334059}
+[data-theme=dark] .bolt-move:enabled:not(.held,:hover,:active) {background:#242e42;border-color:#586887;box-shadow:0 2px #586887}
 @media(hover:hover){
  .bolt-move:enabled:hover {background:#46493f;color:var(--lime)}
  #bolt-main:hover {background:#d3ff78}
@@ -107,7 +123,7 @@
 @media(max-width:900px){
  #round-info {display:none}
  .bolt-track {border-width:1.5px;padding:1px}
- .bolt-track:after {background-image:linear-gradient(90deg,transparent calc(100% - 2px),#b8fa39 0)}
+ .bolt-track:after {background-image:linear-gradient(90deg,transparent calc(100% - 2px),var(--lcd-sky) 0)}
  #bolt-title svg {height:min(8.65vw,13svh)}
 }
 @media(max-width:700px){
@@ -120,7 +136,7 @@
  .bolt-track {grid-area:2/1/3/-1}
  .bolt-message {top:43%}
  #arcade[data-mode=countdown] .bolt-message {top:42%}
- #bolt-title svg {width:min(86vw,515px);height:auto;max-height:14svh;filter:drop-shadow(0 2px 0 #f6ffd7)}
+ #bolt-title svg {width:min(86vw,515px);height:auto;max-height:14svh;filter:drop-shadow(0 2px 0 var(--lcd-shadow))}
  #bolt-tip {font-size:clamp(14px,3.8vw,17px);width:95%;margin-top:16px}
  #arcade-controls {width:94%;gap:8px}
  .bolt-keys {gap:8px}

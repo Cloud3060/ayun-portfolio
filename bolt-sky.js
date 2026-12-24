@@ -1,6 +1,6 @@
 // Draw at the logical LCD resolution. Round every edge before painting so the
 // skyline stays on the same pixel grid as the falling objects at any aspect.
-window.paintBoltSky = function paintBoltSky(ctx, w, h) {
+window.paintBoltSky = function paintBoltSky(ctx, w, h, night = false) {
   const round = Math.round;
   const tight = w < 250;
   const floor = h - Math.max(1, Math.floor(h * .03));
@@ -22,21 +22,25 @@ window.paintBoltSky = function paintBoltSky(ctx, w, h) {
     }
   }
   ctx.save();
-  box('#b8fa39', 0, 0, w, h);
-  for (const [at, tint] of [[.52,'#bbfb3e'],[.64,'#c0fc45'],[.73,'#c7fe52'],[.81,'#d0ff60']]) {
+  box(night ? '#161935' : '#b8fa39', 0, 0, w, h);
+  const horizon = night
+    ? [[.36,'#1b2042'],[.52,'#21294f'],[.64,'#2b3865'],[.73,'#394a7e'],[.81,'#52639b']]
+    : [[.52,'#bbfb3e'],[.64,'#c0fc45'],[.73,'#c7fe52'],[.81,'#d0ff60']];
+  for (const [at, tint] of horizon) {
     box(tint, 0, h*at, w, h);
   }
   // Quiet LCD ruling. Leave the HUD untouched.
   ctx.globalAlpha = .055;
-  for (let x = round(w/2) % 14; x < w; x += 14) box('#397526', x, h*.15, 1, h);
-  for (let y = round(h*.15); y < h; y += 14) box('#397526', 0, y, w);
+  const grid = night ? '#acbdfd' : '#397526';
+  for (let x = round(w/2) % 14; x < w; x += 14) box(grid, x, h*.15, 1, h);
+  for (let y = round(h*.15); y < h; y += 14) box(grid, 0, y, w);
   ctx.globalAlpha = 1;
 
   function cloud(cx, cy, scale, mirror) {
     function band(color, x, y, width, height = 1) {
       box(color, cx + (mirror ? -x-width : x)*scale, cy+y*scale, width*scale, Math.max(1,height*scale));
     }
-    const lit = '#d4ff70', base = '#c9fd5c';
+    const lit = night ? '#424f83' : '#d4ff70', base = night ? '#313c6b' : '#c9fd5c';
     band(base, -38, -1, 66, 2);
     band(base, -30, -3, 54, 3);
     band(base, -24, -5, 18, 3);
@@ -56,11 +60,16 @@ window.paintBoltSky = function paintBoltSky(ctx, w, h) {
   cloud(w*.93, h*.295, tight ? .56 : 1.07, true);
   cloud(w*.865, h*.64, tight ? .43 : .68, false);
   if (w > 520) cloud(w*.227, h*.682, .63, true);
+  const star = night ? '#b5cff9' : '#e5ff91';
   for (const [u,v,r] of [[.055,.23,1],[.254,.29,2],[.377,.675,1],[.746,.21,1],[.92,.481,2],[.71,.602,1],[.108,.612,2]]) {
     const x = round(u*w), y = round(v*h), size = tight ? 1 : r;
-    box('#e5ff91',x-size,y,2*size+1);
-    box('#e5ff91',x,y-size,1,2*size+1);
-    if (size === 2) box('#d8ff79',x+5,y-4);
+    box(star,x-size,y,2*size+1);
+    box(star,x,y-size,1,2*size+1);
+    if (size === 2) box(night ? '#8999df' : '#d8ff79',x+5,y-4);
+  }
+  // Keep the terrain seed identical when switching themes mid-round.
+  if (night) for (let i = 0; i < w / 14; i++) {
+    box(i % 3 ? '#697abe' : '#acbdfd', (i*71+23)%w, h*(.18+((i*37)%52)/100));
   }
 
   // Layered foothills. The ridge and its lit facets share a broken contour.
@@ -82,27 +91,30 @@ window.paintBoltSky = function paintBoltSky(ctx, w, h) {
       start += run;
     }
   }
-  ridge(.872,.082, tight ? 24 : 40,.064,'#afe645','#b8ec4b');
-  ridge(.91,.084, tight ? 19 : 32,.054,'#a5df3c','#ace344');
+  ridge(.872,.082, tight ? 24 : 40,.064,night ? '#2a3363' : '#afe645',night ? '#475789' : '#b8ec4b');
+  ridge(.91,.084, tight ? 19 : 32,.054,night ? '#20294f' : '#a5df3c',night ? '#333e6f' : '#ace344');
 
   // Far neighbourhood, then nearer roofs with tiny water tanks and antennae.
+  const distant = night ? '#1b2142' : '#99d73c', glint = night ? '#6877ae' : '#b8e94a';
   for (let x = -2; x < w;) {
     const bw = 4 + roll(10);
     const y = round(h*(.932 - .075*edge(x)))-roll(11);
-    box('#99d73c', x,y,bw,h-y);
-    if (roll(3) === 0) box('#99d73c',x+1,y-3,bw-2,3);
-    for (let v = y+3; v < floor; v += 4) box('#b8e94a',x+1,v,2);
+    box(distant, x,y,bw,h-y);
+    if (roll(3) === 0) box(distant,x+1,y-3,bw-2,3);
+    for (let v = y+3; v < floor; v += 4) box(glint,x+1,v,2);
     x += bw + roll(3);
   }
+  const faces = night ? ['#171b35','#1e2545'] : ['#8bc939','#80be38'];
+  const side = night ? '#10142c' : '#74b33c', trim = night ? '#465487' : '#b0e34c';
+  const dim = night ? '#414f7d' : '#a6da47', lit = night ? '#ffd97e' : '#c9f75a';
   for (let x = -5; x < w;) {
     const bw = 10 + roll(15);
     const y = round(h*(.96 - .064*edge(x))) - roll(round(.085*h));
-    const shade = roll(2) ? '#80be38' : '#8bc939';
-    const side = '#74b33c';
+    const shade = faces[roll(2)];
     box(shade,x,y,bw,h-y);
     box(side,x+bw-4,y,4,h-y);
     box(side,x-1,y,bw+2,2);
-    box('#b0e34c',x,y+2,bw-4);
+    box(trim,x,y+2,bw-4);
     if (roll(3) === 0) {
       box(side,x+2,y-4,6,4);
       box(side,x+4,y-10,1,6);
@@ -114,14 +126,14 @@ window.paintBoltSky = function paintBoltSky(ctx, w, h) {
     }
     for (let v = y+5; v < floor; v += 5) {
       for (let u = x+2; u < x+bw-5; u+=4) {
-        if (roll(5)) box(roll(3) ? '#a6da47' : '#c9f75a',u,v,2,2);
+        if (roll(5)) box(roll(3) ? dim : lit,u,v,2,2);
       }
     }
     x += bw + roll(3);
   }
 
   // Power pylons at the margins, where they don't interrupt the play field.
-  const wire = '#659f38', steel = '#5e9836';
+  const wire = night ? '#111531' : '#659f38', steel = night ? '#0c1024' : '#5e9836';
   function pylon(cx, top, size, sign) {
     const end = cx + sign * Math.min(round(w*.24),98);
     const post = round(h*.895);
@@ -150,11 +162,11 @@ window.paintBoltSky = function paintBoltSky(ctx, w, h) {
   if (!tight) pylon(round(w*.945),round(h*.772),round(h*.19),-1);
 
   // Narrow dark lip under the playable area.
-  box('#a5d94c', 0, floor-1, w);
-  box('#163423', 0, floor, w, h-floor);
+  box(night ? '#768fc1' : '#a5d94c', 0, floor-1, w);
+  box(night ? '#0c1024' : '#163423', 0, floor, w, h-floor);
   for (let x = -2; x < w; x += 12) {
-    box('#77ad3d', x+1, floor+1, 3);
-    box('#507f34', x, floor+2, 3);
+    box(night ? '#a7db65' : '#77ad3d', x+1, floor+1, 3);
+    box(night ? '#48765e' : '#507f34', x, floor+2, 3);
   }
   ctx.restore();
 };

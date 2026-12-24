@@ -1,7 +1,7 @@
 // Inline console drawing with the avatar and its custom seal. Each mount owns its paint servers and animation names.
 window.mountHandheld = function (host) {
   const key = 'hh-' + Math.random().toString(36).slice(2);
-  const ink = '#131410';
+  const ink = 'var(--hh-ink,#131410)';
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 600 480');
   svg.setAttribute('role', 'img');
@@ -60,7 +60,7 @@ window.mountHandheld = function (host) {
     <clipPath id="${key}-crop">${use('glass')}</clipPath>
     <g id="${key}-screw" stroke-width="1.7">
       <circle r="6.3" cy="1.8" fill="white" stroke="none"/>
-      <circle r="5.6" fill="#b7b6a5"/>
+      <circle r="5.6" fill="var(--hh-screw,#b7b6a5)"/>
       <path d="M-2.5 2.5L2.5 -2.5" stroke-width="2.3"/>
     </g>
     <g id="${key}-action">
@@ -71,8 +71,8 @@ window.mountHandheld = function (host) {
     </g>
     <g id="${key}-pill" stroke-width="2.5">
       <rect width="46" height="13" x="-23" y="-4" rx="6.5" fill="${ink}"/>
-      <rect width="44" height="11" x="-22" y="-7" rx="5.5" fill="#686961"/>
-      <path d="M-16 -4H10" stroke-width="1.3" stroke="#aaaca1"/>
+      <rect width="44" height="11" x="-22" y="-7" rx="5.5" fill="var(--hh-pill,#686961)"/>
+      <path d="M-16 -4H10" stroke-width="1.3" stroke="var(--hh-pill-light,#aaaca1)"/>
     </g>
     <path id="${key}-spark" d="M-2 -10H2V-2H10V2H2V10H-2V2H-10V-2H-2Z"/>
   </defs>
@@ -81,22 +81,22 @@ window.mountHandheld = function (host) {
     <!-- Join the lower casing at the same tangents as the face. The hard
          shadow stays below it without a second contour along either side. -->
     ${use('base',0,7)}
-    ${use('base',0,0,'fill="#919287"')}
+    ${use('base',0,0,'fill="var(--hh-base,#919287)"')}
     <path d="M65 352H530L511 392H102Q79 392 67 382Z" fill="url(#${key}-dots)" stroke="none"/>
     <path d="M153 369V393M200 370V394M380 371V394M449 370V394" stroke-width="3"/>
-    <rect x="73" y="68" width="87" height="32" rx="11" fill="#45453e"/>
-    <rect x="440" y="68" width="87" height="32" rx="11" fill="#45453e"/>
-    <path d="M89 73H143M455 73H510" stroke="#8e8e83" stroke-width="2.5"/>
-    ${use('body', 0, 0, 'fill="#d6d4c1"')}
-    <path d="M87 82H513Q562 82 562 131V302Q562 367 496 367H104Q38 367 38 302V131Q38 82 87 82Z" fill="#f5f2df" stroke="none"/>
-    <path d="M43 227V135Q43 87 89 87H502" fill="none" stroke="#fffef8" stroke-width="6"/>
-    <path d="M47 328Q54 365 108 365H488" stroke-width="2" stroke="#e6e2ce" fill="none"/>
+    <rect x="73" y="68" width="87" height="32" rx="11" fill="var(--hh-shoulder,#45453e)"/>
+    <rect x="440" y="68" width="87" height="32" rx="11" fill="var(--hh-shoulder,#45453e)"/>
+    <path d="M89 73H143M455 73H510" stroke="var(--hh-keyline,#8e8e83)" stroke-width="2.5"/>
+    ${use('body', 0, 0, 'fill="var(--hh-rim,#d6d4c1)"')}
+    <path d="M87 82H513Q562 82 562 131V302Q562 367 496 367H104Q38 367 38 302V131Q38 82 87 82Z" fill="var(--hh-face,#f5f2df)" stroke="none"/>
+    <path d="M43 227V135Q43 87 89 87H502" fill="none" stroke="var(--hh-top,#fffef8)" stroke-width="6"/>
+    <path d="M47 328Q54 365 108 365H488" stroke-width="2" stroke="var(--hh-bottom,#e6e2ce)" fill="none"/>
     ${use('screw',67,111)}${use('screw',533,111)}${use('screw',72,339)}${use('screw',528,339)}
-    <image x="473" y="113" width="28" height="28" opacity=".8" href="assets/yun-stamp.svg"/>
+    <image class="hh-stamp" x="473" y="113" width="28" height="28" opacity=".8" href="assets/yun-stamp.svg"/>
     <!-- Graphite glass surround and the inset LCD. -->
-    <rect x="153" y="101" width="294" height="233" rx="24" fill="#393a34"/>
-    <path d="M161 143V128Q161 109 180 109H405" stroke="#76776d" stroke-width="3" fill="none"/>
-    <rect x="170" y="117" width="260" height="202" rx="15" fill="#11140d" stroke="#57594d" stroke-width="2"/>
+    <rect x="153" y="101" width="294" height="233" rx="24" fill="var(--hh-frame,#393a34)"/>
+    <path d="M161 143V128Q161 109 180 109H405" stroke="var(--hh-bevel,#76776d)" stroke-width="3" fill="none"/>
+    <rect x="170" y="117" width="260" height="202" rx="15" fill="#11140d" stroke="var(--hh-screen-rim,#57594d)" stroke-width="2"/>
     ${use('glass',0,0,'fill="#b8fa39" stroke="none"')}
     <g class="hh-lcd" clip-path="url(#${key}-crop)" stroke="none">
       <path d="M178 314V125H425V132H185V314Z" fill="#76af26"/>
@@ -114,18 +114,18 @@ window.mountHandheld = function (host) {
     </g>
     <!-- D-pad, status light and two recessed action buttons. -->
     <g transform="translate(95 220)">
-      <circle cy="3" r="51" fill="#fffef6" stroke="none"/>
-      <circle r="50" fill="#d0cebc" stroke="#afaE9f" stroke-width="1.6"/>
+      <circle cy="3" r="51" fill="var(--hh-well-edge,#fffef6)" stroke="none"/>
+      <circle r="50" fill="var(--hh-well,#d0cebc)" stroke="var(--hh-recess,#afaE9f)" stroke-width="1.6"/>
       ${use('cross',0,3)}
-      ${use('cross',0,-3,'fill="#41433d" stroke-width="3.5"')}
-      <path d="M-39 -11H-9V-41H9M17 -11H39" fill="none" stroke="#77796f" stroke-width="2.3"/>
-      <circle cy="-3" r="9" fill="#292b25" stroke-width="2"/>
+      ${use('cross',0,-3,'fill="var(--hh-direction,#41433d)" stroke-width="3.5"')}
+      <path d="M-39 -11H-9V-41H9M17 -11H39" fill="none" stroke="var(--hh-rim-light,#77796f)" stroke-width="2.3"/>
+      <circle cy="-3" r="9" fill="var(--hh-pad,#292b25)" stroke-width="2"/>
       <path d="M-5 -30L0 -36L5 -30ZM-5 24L0 30L5 24ZM-27 -8L-33 -3L-27 2ZM27 -8L33 -3L27 2Z" stroke="none"/>
     </g>
     <circle cx="124" cy="113" r="6" fill="#b8fa39" stroke-width="2.8"/>
-    <path d="M114 305H77M114 313H77M114 321H77" stroke-width="3" stroke="#aaa99a"/>
-    <path d="M482 241L530 194" stroke="#fffef6" stroke-width="58"/>
-    <path d="M482 237L530 190" stroke="#ccc9b3" stroke-width="58"/>
+    <path d="M114 305H77M114 313H77M114 321H77" stroke-width="3" stroke="var(--hh-grooves,#aaa99a)"/>
+    <path d="M482 241L530 194" stroke="var(--hh-well-edge,#fffef6)" stroke-width="58"/>
+    <path d="M482 237L530 190" stroke="var(--hh-button-well,#ccc9b3)" stroke-width="58"/>
     ${use('action',482,238)}${use('action',530,191)}
     <g transform="translate(491 309) rotate(-28)">
       ${[-24,-12,0,12,24].map(x=>`<path d="M${x} -16v32" stroke-width="6.5"/>`).join('')}

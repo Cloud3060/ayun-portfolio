@@ -17,6 +17,30 @@
 .bio-copy p {text-wrap:pretty}
 :lang(en) .address {font-size:clamp(16px,1.9vw,22px)}
 body.handheld .strip {display:flex}
+
+/* Share one rain layer between the paper and lime sections, behind all content. */
+body.handheld {isolation:isolate}
+.pixel-rain {position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.pixel-rain i {
+ position:absolute;top:-24px;left:var(--x);width:1em;height:1em;
+ font-size:var(--pixel,5px);color:#77d729;background:currentColor;
+ box-shadow:0 -1.5em #8de23770,0 -3em #a6eb472e;
+ animation:pixel-fall var(--fall) linear var(--delay) infinite;
+}
+.pixel-rain i:nth-child(1) {--x:3.5%;--fall:7.8s;--delay:-3.1s;opacity:.8}
+.pixel-rain i:nth-child(2) {--x:32%;--fall:9.7s;--delay:-7s;--pixel:4px;opacity:.58}
+.pixel-rain i:nth-child(3) {--x:67%;--fall:6.8s;--delay:-1.4s;--pixel:6px;opacity:.68}
+.pixel-rain i:nth-child(4) {--x:96.5%;--fall:8.4s;--delay:-7.3s;opacity:.9}
+.pixel-rain i:nth-child(5) {--x:17%;--fall:6.4s;--delay:-.9s;--pixel:6px;opacity:.72}
+.pixel-rain i:nth-child(6) {--x:51%;--fall:10.8s;--delay:-6.3s;--pixel:4px;opacity:.64}
+.pixel-rain i:nth-child(7) {--x:83%;--fall:7.3s;--delay:-3.7s;opacity:.8}
+.pixel-rain i:nth-child(even) {box-shadow:0 -1.5em #86db344f}
+@keyframes pixel-fall {
+ from {transform:translate3d(0,0,0)}
+ to {transform:translate3d(-2vw,calc(100vh + 54px),0)}
+}
+@media(max-width:700px){.pixel-rain i:nth-child(n+5){display:none}}
+@media(prefers-reduced-motion:reduce),print{.pixel-rain{display:none}}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .hero #stage .hh-machine {transform:translate(calc(var(--mx,0) * 5px),calc(var(--my,0) * 3px)) rotate(calc(var(--mx,0) * 1deg));transition:transform .5s var(--speed)}
 }

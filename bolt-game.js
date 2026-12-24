@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const spriteURL=new URL('assets/storm-pixel.webp',document.currentScript.src).href;
-  const duration=15, countdownSeconds=5;
+  const duration=15, countdownSeconds=3;
   const dropRate=seconds=>1+1.3*seconds/duration;
   const lanes=[0,1,2,3,4,5,6];
   const pick=items=>items[Math.floor(Math.random()*items.length)];
@@ -59,6 +59,11 @@
     const hero=field.parentElement, intro=hero.querySelector('.hero-inner');
     const canvas=get('bolt-sky'), ctx=canvas.getContext('2d');
     const sky=document.createElement('canvas'), sprite=new Image();
+    const nightCloud=document.createElement('canvas');
+    const nightInk='#0a0e19', keyline='#dae4ff';
+    const icons=new Map();
+    const isNight=()=>document.documentElement.dataset.theme==='dark';
+    let night=isNight();
     const main=get('bolt-main'),exit=get('arcade-exit'),again=main.querySelector('span');
     const arrows=Array.from(deck.querySelectorAll('.bolt-move'));
     const hint=get('bolt-tip'),title=get('bolt-title'),total=get('bolt-score'),clock=get('bolt-time');
@@ -72,7 +77,7 @@
     let frame=0,prev=0,mode='idle',score=0,elapsed=0,next=0;
     let caught=0,bombs=0,wave=0,readyLeft=0;
     let x=.5,lastLane=3,target=null,held=null,drag=null,result=null;
-    let w,h,unit,cloud,px,falling=[],hits=[];
+    let w,h,unit,cloud,px,edge,falling=[],hits=[];
     const direction=()=>held?.dir || Array.from(keys.values()).pop() || 0;
     // Keep both tips of the cloud inside the screen, even in portrait mode.
     const clamp=v=>{
@@ -106,12 +111,46 @@
       canvas.width=w*px;canvas.height=h*px;
       ctx.setTransform(px,0,0,px,0,0);
       ctx.imageSmoothingEnabled=false;
-      window.paintBoltSky(sky.getContext('2d'),w,h);
+      window.paintBoltSky(sky.getContext('2d'),w,h,night);
       cloud=Math.max(23,Math.round(Math.min(h*.265,w*.21)));
+      edge=Math.max(1,Math.round(cloud*px/84));
+      icons.clear();
       unit=Math.max(1,Math.round(cloud/21));
       x=clamp(x);
       if(target!==null)target=clamp(target);
       draw();
+    }
+    // Use the backing bitmap for a fine outer edge, independent of the LCD grid.
+    function drawCloud(left,top){
+      if(!night){
+        ctx.drawImage(sprite,left,top,cloud,cloud);
+        return;
+      }
+      const size=cloud*px;
+      if(nightCloud.width!==size+edge*2 || nightCloud.height!==nightCloud.width){
+        nightCloud.width=nightCloud.height=size+edge*2;
+        const face=nightCloud.getContext('2d');
+        face.imageSmoothingEnabled=false;
+        for(const dx of [-edge,0,edge])for(const dy of [-edge,0,edge]){
+          if(dx||dy)face.drawImage(sprite,edge+dx,edge+dy,size,size);
+        }
+        face.globalCompositeOperation='source-in';
+        face.fillStyle=keyline;
+        face.fillRect(0,0,nightCloud.width,nightCloud.height);
+        face.globalCompositeOperation='source-over';
+        // The three curls in the avatar are transparent. Back just these
+        // cutouts with white so the skyline never breaks their strokes.
+        face.fillStyle='#fffef5';
+        const grid=n=>edge+Math.round(size*n/56);
+        for(const [x1,y1,x2,y2] of [[14,11,24,21],[30,11,41,21],[16,22,28,32]]){
+          face.fillRect(grid(x1),grid(y1),grid(x2)-grid(x1),grid(y2)-grid(y1));
+        }
+        face.drawImage(sprite,edge,edge,size,size);
+      }
+      ctx.save();
+      ctx.resetTransform();
+      ctx.drawImage(nightCloud,left*px-edge,top*px-edge);
+      ctx.restore();
     }
     // A single closed silhouette, with the glint and amber bevel inside the rim.
     const lightning=[
@@ -137,27 +176,47 @@
       '.#####...........',
       '.###.............'
     ];
-    // Snap each cell to the backing bitmap, including when the LCD scale is odd.
-    function paintSprite(shape,palette,cx,cy,cell,centerY){
-      const left=Math.round(cx*px-shape[0].length*cell/2);
-      const top=Math.round(cy*px-centerY*cell);
-      ctx.save();
-      ctx.setTransform(cell,0,0,cell,left,top);
+    // Build each icon once per theme/size, shared by the countdown and drops.
+    function makeIcon(shape,palette,cell,pad){
+      const image=document.createElement('canvas');
+      image.width=shape[0].length*cell+2*pad;
+      image.height=shape.length*cell+2*pad;
+      const art=image.getContext('2d');
+      // Edge only the ink, leaving the fuse sparks and highlights untouched.
+      if(night){
+        art.fillStyle=keyline;
+        shape.forEach((line,row)=>{
+          for(const run of line.matchAll(/#+/g)){
+            art.fillRect(run.index*cell,row*cell,run[0].length*cell+pad*2,cell+pad*2);
+          }
+        });
+      }
+      art.setTransform(cell,0,0,cell,pad,pad);
       shape.forEach((line,row)=>{
         for(let i=0;i<line.length;){
           const start=i++,symbol=line[start];
           while(line[i]===symbol)i++;
           if(symbol==='.')continue;
-          ctx.fillStyle=palette[symbol];
-          ctx.fillRect(start,row,i-start,1);
+          art.fillStyle=palette[symbol];
+          art.fillRect(start,row,i-start,1);
         }
       });
+      return image;
+    }
+    function paintSprite(shape,palette,cx,cy,cell,centerY){
+      const pad=night?edge:0;
+      if(!icons.has(shape))icons.set(shape,makeIcon(shape,palette,cell,pad));
+      const icon=icons.get(shape);
+      ctx.save();
+      ctx.resetTransform();
+      ctx.drawImage(icon,Math.round(cx*px-icon.width/2),Math.round(cy*px-centerY*cell)-pad);
       ctx.restore();
     }
     const gold={'#':ink,w:'#fffbc5',h:'#fff568',y:'#ffdf16',g:'#ffac0d'};
+    const nightGold={...gold,'#':nightInk};
     function bolt(cx,cy){
       const cell=Math.max(1,Math.round(cloud*px/44));
-      paintSprite(lightning,gold,cx,cy,cell,10.5);
+      paintSprite(lightning,night?nightGold:gold,cx,cy,cell,10.5);
     }
     // A round red shell and a white cross stay distinct from the yellow zigzag
     // even when the two sprites appear in adjacent lanes on a narrow screen.
@@ -182,9 +241,10 @@
       '....#######...'
     ];
     const colors={'#':ink,r:'#f34028',d:'#ab2017',w:'#fffbed',g:'#69736c',y:'#ffae00'};
+    const nightColors={...colors,'#':nightInk,g:'#929eb6'};
     function bomb(cx,cy){
       const cell=Math.max(1,Math.round(cloud*px/32));
-      paintSprite(shell,colors,cx,cy,cell,11);
+      paintSprite(shell,night?nightColors:colors,cx,cy,cell,11);
       if(reduced.matches||Math.floor(elapsed*7)%2===0){
         const u=cell/px,left=Math.round(cx*px-7*cell)/px,top=Math.round(cy*px-11*cell)/px;
         ctx.fillStyle='#f4491f';
@@ -207,7 +267,7 @@
           ctx.fillRect(Math.round(tx+Math.cos(angle)*r),Math.round(cy+Math.sin(angle)*r),3,3);
         }
       }
-      ctx.fillStyle=danger?'#a31e0d':ink;
+      ctx.fillStyle=night?(danger?'#ff927a':'#b8fa39'):(danger?'#a31e0d':ink);
       if(hit.delta){
         ctx.fillRect(tx-8,ty-2,7,2);
         if(!danger)ctx.fillRect(tx-6,ty-5,2,8);
@@ -242,9 +302,9 @@
       }
       ctx.restore();
       const half=Math.round(cloud/2);
-      ctx.fillStyle=ink;
+      ctx.fillStyle=night?'#b8fa39':ink;
       ctx.fillRect(cx-Math.round(cloud*.32),Math.round(h*.958),Math.round(cloud*.64),1.5);
-      if(sprite.naturalWidth)ctx.drawImage(sprite,cx-half,cy-half,cloud,cloud);
+      if(sprite.naturalWidth)drawCloud(cx-half,cy-half);
       else bolt(cx,cy);
       if(mode==='running')for(const hit of hits)hitEffect(hit,cy,half);
       field.classList.toggle('bomb-hit',mode==='running'&&hits.some(hit=>hit.kind==='bomb'));
@@ -448,7 +508,9 @@
         if(!document.querySelector('#nav.open')){e.preventDefault();onExit()}
         return;
       }
-      if(!deck.contains(e.target)&&!field.contains(e.target)&&e.target!==document.body)return;
+      const themeButton=e.target.id==='theme-toggle';
+      if(themeButton && e.code==='Space')return;
+      if(!themeButton&&!deck.contains(e.target)&&!field.contains(e.target)&&e.target!==document.body)return;
       if(e.code==='Space' && e.target!==exit && e.target!==get('to-save')){
         e.preventDefault();if(!e.repeat)toggle();return;
       }
@@ -462,7 +524,14 @@
     });
     listen(window,'keyup',e=>{if(keys.delete(e.code||e.key.toLowerCase()))syncKeys()});
     listen(document,'focusin',e=>{
-      if(!deck.contains(e.target)&&!field.contains(e.target))pause();
+      if(e.target.id!=='theme-toggle'&&!deck.contains(e.target)&&!field.contains(e.target))pause();
+    });
+    listen(document,'ayun-themechange',()=>{
+      night=isNight();
+      icons.clear();
+      if(!w||!h)return;
+      window.paintBoltSky(sky.getContext('2d'),w,h,night);
+      draw();
     });
     listen(sprite,'load',draw);
     sprite.src=spriteURL;
