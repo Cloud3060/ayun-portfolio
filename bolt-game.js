@@ -57,8 +57,25 @@
     const get=id=>document.getElementById(id);
     const home=get('home'),field=get('arcade'),deck=get('arcade-controls');
     const hero=field.parentElement, intro=hero.querySelector('.hero-inner');
-    const canvas=get('bolt-sky'), ctx=canvas.getContext('2d');
+    // The CSS media query also selects the palette for the LCD. A canvas
+    // needs its color space on the first context request, including the sky.
+    const lime=getComputedStyle(document.documentElement).getPropertyValue('--lime').trim();
+    const wantsP3=lime.startsWith('color(display-p3');
+    function lcdContext(layer){
+      if(wantsP3){
+        try{
+          const context=layer.getContext('2d',{colorSpace:'display-p3'});
+          if(context)return context;
+        }catch{} // Older WebViews can reject the color-space option.
+      }
+      return layer.getContext('2d');
+    }
+    const canvas=get('bolt-sky'), ctx=lcdContext(canvas);
     const sky=document.createElement('canvas'), sprite=new Image();
+    const skyCtx=lcdContext(sky);
+    const wide=wantsP3 && [ctx,skyCtx].every(c=>c.getContextAttributes?.()?.colorSpace==='display-p3');
+    const gameLime=wide?lime:'#b8fa39';
+    field.style.setProperty('--game-lime',gameLime);
     const nightCloud=document.createElement('canvas');
     const nightInk='#0a0e19', keyline='#dae4ff';
     const icons=new Map();
@@ -111,7 +128,7 @@
       canvas.width=w*px;canvas.height=h*px;
       ctx.setTransform(px,0,0,px,0,0);
       ctx.imageSmoothingEnabled=false;
-      window.paintBoltSky(sky.getContext('2d'),w,h,night);
+      window.paintBoltSky(skyCtx,w,h,night,wide?gameLime:null);
       cloud=Math.max(23,Math.round(Math.min(h*.265,w*.21)));
       edge=Math.max(1,Math.round(cloud*px/84));
       icons.clear();
@@ -267,7 +284,7 @@
           ctx.fillRect(Math.round(tx+Math.cos(angle)*r),Math.round(cy+Math.sin(angle)*r),3,3);
         }
       }
-      ctx.fillStyle=night?(danger?'#ff927a':'#b8fa39'):(danger?'#a31e0d':ink);
+      ctx.fillStyle=night?(danger?'#ff927a':gameLime):(danger?'#a31e0d':ink);
       if(hit.delta){
         ctx.fillRect(tx-8,ty-2,7,2);
         if(!danger)ctx.fillRect(tx-6,ty-5,2,8);
@@ -302,7 +319,7 @@
       }
       ctx.restore();
       const half=Math.round(cloud/2);
-      ctx.fillStyle=night?'#b8fa39':ink;
+      ctx.fillStyle=night?gameLime:ink;
       ctx.fillRect(cx-Math.round(cloud*.32),Math.round(h*.958),Math.round(cloud*.64),1.5);
       if(sprite.naturalWidth)drawCloud(cx-half,cy-half);
       else bolt(cx,cy);
@@ -530,7 +547,7 @@
       night=isNight();
       icons.clear();
       if(!w||!h)return;
-      window.paintBoltSky(sky.getContext('2d'),w,h,night);
+      window.paintBoltSky(skyCtx,w,h,night,wide?gameLime:null);
       draw();
     });
     listen(sprite,'load',draw);
@@ -557,7 +574,7 @@
         returnLayer.removeAttribute('id');
         returnLayer.setAttribute('aria-hidden','true');
         returnLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;z-index:3';
-        returnLayer.getContext('2d').drawImage(canvas,0,0);
+        lcdContext(returnLayer).drawImage(canvas,0,0);
         hero.appendChild(returnLayer);
         const anim=returnLayer.animate([{clipPath:fullFrame},{clipPath:lcdFrame(hero)}],
           {duration:300,easing:'cubic-bezier(.5,.04,.26,1)'});

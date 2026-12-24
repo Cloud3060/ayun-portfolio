@@ -50,8 +50,8 @@ const ayunTheme=(()=>{
 <link rel="stylesheet" href="choices.css">
 <link rel="stylesheet" href="yun.css?v=b95861ad2">
 <link rel="stylesheet" href="visitor.css">
-<link rel="stylesheet" href="bolt-game.css?v=0238057e0">
-<link rel="stylesheet" href="theme.css?v=37f8de737">
+<link rel="stylesheet" href="bolt-game.css?v=789d96af6">
+<link rel="stylesheet" href="theme.css?v=a09427cad">
 </head>
 <body class="handheld">
 <div class="pixel-rain" aria-hidden="true">
@@ -222,8 +222,8 @@ const ayunTheme=(()=>{
  <div class="slot-end" id="slot-end"></div>
 </dialog>
 <script>const identity={roman:"AYUN",title:document.title};</script>
-<script src="bolt-sky.js?v=38bb9da0b"></script>
-<script src="bolt-game.js?v=923cb9799"></script>
+<script src="bolt-sky.js?v=308719a93"></script>
+<script src="bolt-game.js?v=10a7576b4"></script>
 <script src="visitor.js"></script>
 <script>'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
@@ -465,7 +465,7 @@ if(!current&&!motion.matches&&scrollY<30){
  });
 }
 </script>
-<script src="handheld.js?v=445ff4867"></script>
+<script src="handheld.js?v=cfd4f0d5a"></script>
 <script>window.mountHandheld(document.getElementById('stage'));</script>
 <script>(function speedPanel(){
   if(new URLSearchParams(location.search).get('speed')!=='1')return;
@@ -479,7 +479,7 @@ if(!current&&!motion.matches&&scrollY<30){
     box.style.cssText='position:fixed;bottom:12px;right:12px;z-index:20;padding:14px 18px 12px;color:#faf9ef;background:#131410;border:1px solid #3d4038;border-radius:12px;font:600 13px/1.6 Arial,sans-serif;box-shadow:0 4px 20px #0002;max-width:calc(100vw - 24px)';
     const records=[['首字节',nav.responseStart],['首次显示内容',fcp?.startTime],['页面加载完成',nav.loadEventEnd]];
     const loaded=picturesLoaded();
-    box.innerHTML='<button type="button" aria-label="关闭测速" style="float:right;color:inherit;line-height:1;font-size:21px;margin-left:24px">×</button><b style="color:#b8fa39">AYUN.  /  本次测速</b><div style="margin:6px 0">'+
+    box.innerHTML='<button type="button" aria-label="关闭测速" style="float:right;color:inherit;line-height:1;font-size:21px;margin-left:24px">×</button><b style="color:var(--lime)">AYUN.  /  本次测速</b><div style="margin:6px 0">'+
       records.map(([name,time])=>'<div style="display:flex;justify-content:space-between;gap:24px"><span>'+name+'</span><span style="font-variant-numeric:tabular-nums">'+t(time)+'</span></div>').join('')+
       '</div><small style="color:#cfd0c6">作品封面 '+loaded+' / 4　·　结果可能含缓存</small>';
     box.querySelector('button').onclick=()=>box.remove();

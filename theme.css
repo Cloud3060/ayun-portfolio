@@ -14,6 +14,17 @@
 }
 #theme-toggle:active svg {transform:scale(.86)}
 
+/* On wide-gamut touchscreens keep the same ~127.4° OKLCH hue, with more chroma.
+   The original sRGB lime stays in style.css for all other displays. */
+@supports (color: color(display-p3 0 1 0)) {
+ @media (color-gamut: p3) and (pointer: coarse) {
+  :root {--lime:color(display-p3 0.777 1 0.27)}
+  .action:hover {background:color(display-p3 0.835 1 0.405)}
+  .pixel-rain i {color:color(display-p3 0.552 0.869 0.207)}
+  :root[data-theme=dark] .pixel-rain i {color:color(display-p3 0.752 1 0.384)}
+ }
+}
+
 /* Keep the artwork's inks and paper unchanged. Only the surrounding UI changes palette. */
 :root[data-theme=dark] {
  color-scheme:dark;

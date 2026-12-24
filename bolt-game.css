@@ -9,7 +9,7 @@
 #home.is-playing .strip {min-height:56px}
 #arcade {
   --lcd-ink:#142517;
-  --lcd-sky:#b8fa39;
+  --lcd-sky:var(--game-lime, var(--lime));
   --lcd-shadow:#f6ffd7;
   position:absolute;inset:0;isolation:isolate;overflow:hidden;
   background:var(--lcd-sky);color:var(--lcd-ink);

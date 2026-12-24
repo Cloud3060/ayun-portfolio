@@ -1,6 +1,6 @@
 // Draw at the logical LCD resolution. Round every edge before painting so the
 // skyline stays on the same pixel grid as the falling objects at any aspect.
-window.paintBoltSky = function paintBoltSky(ctx, w, h, night = false) {
+window.paintBoltSky = function paintBoltSky(ctx, w, h, night = false, wideLime = null) {
   const round = Math.round;
   const tight = w < 250;
   const floor = h - Math.max(1, Math.floor(h * .03));
@@ -22,9 +22,12 @@ window.paintBoltSky = function paintBoltSky(ctx, w, h, night = false) {
     }
   }
   ctx.save();
-  box(night ? '#161935' : '#b8fa39', 0, 0, w, h);
+  box(night ? '#161935' : (wideLime || '#b8fa39'), 0, 0, w, h);
   const horizon = night
     ? [[.36,'#1b2042'],[.52,'#21294f'],[.64,'#2b3865'],[.73,'#394a7e'],[.81,'#52639b']]
+    : wideLime
+    ? [[.52,'color(display-p3 0.787 1 0.29)'],[.64,'color(display-p3 0.805 1 0.32)'],
+       [.73,'color(display-p3 0.83 1 0.37)'],[.81,'color(display-p3 0.86 1 0.43)']]
     : [[.52,'#bbfb3e'],[.64,'#c0fc45'],[.73,'#c7fe52'],[.81,'#d0ff60']];
   for (const [at, tint] of horizon) {
     box(tint, 0, h*at, w, h);
@@ -40,7 +43,8 @@ window.paintBoltSky = function paintBoltSky(ctx, w, h, night = false) {
     function band(color, x, y, width, height = 1) {
       box(color, cx + (mirror ? -x-width : x)*scale, cy+y*scale, width*scale, Math.max(1,height*scale));
     }
-    const lit = night ? '#424f83' : '#d4ff70', base = night ? '#313c6b' : '#c9fd5c';
+    const lit = night ? '#424f83' : wideLime ? 'color(display-p3 0.882 1 0.51)' : '#d4ff70';
+    const base = night ? '#313c6b' : wideLime ? 'color(display-p3 0.841 1 0.406)' : '#c9fd5c';
     band(base, -38, -1, 66, 2);
     band(base, -30, -3, 54, 3);
     band(base, -24, -5, 18, 3);

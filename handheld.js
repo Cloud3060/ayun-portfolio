@@ -97,7 +97,7 @@ window.mountHandheld = function (host) {
     <rect x="153" y="101" width="294" height="233" rx="24" fill="var(--hh-frame,#393a34)"/>
     <path d="M161 143V128Q161 109 180 109H405" stroke="var(--hh-bevel,#76776d)" stroke-width="3" fill="none"/>
     <rect x="170" y="117" width="260" height="202" rx="15" fill="#11140d" stroke="var(--hh-screen-rim,#57594d)" stroke-width="2"/>
-    ${use('glass',0,0,'fill="#b8fa39" stroke="none"')}
+    ${use('glass',0,0,'fill="var(--lime, #b8fa39)" stroke="none"')}
     <g class="hh-lcd" clip-path="url(#${key}-crop)" stroke="none">
       <path d="M178 314V125H425V132H185V314Z" fill="#76af26"/>
       <path d="M126 312L245 122H276L157 312ZM311 312L430 122H490L371 312Z" fill="#efffc2" opacity=".25"/>
@@ -122,7 +122,7 @@ window.mountHandheld = function (host) {
       <circle cy="-3" r="9" fill="var(--hh-pad,#292b25)" stroke-width="2"/>
       <path d="M-5 -30L0 -36L5 -30ZM-5 24L0 30L5 24ZM-27 -8L-33 -3L-27 2ZM27 -8L33 -3L27 2Z" stroke="none"/>
     </g>
-    <circle cx="124" cy="113" r="6" fill="#b8fa39" stroke-width="2.8"/>
+    <circle cx="124" cy="113" r="6" fill="var(--lime, #b8fa39)" stroke-width="2.8"/>
     <path d="M114 305H77M114 313H77M114 321H77" stroke-width="3" stroke="var(--hh-grooves,#aaa99a)"/>
     <path d="M482 241L530 194" stroke="var(--hh-well-edge,#fffef6)" stroke-width="58"/>
     <path d="M482 237L530 190" stroke="var(--hh-button-well,#ccc9b3)" stroke-width="58"/>
