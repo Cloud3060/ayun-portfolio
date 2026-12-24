@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9f9f1">
+<title>阿云 AYUN · 游戏技术美术师</title>
+<link rel="icon" type="image/webp" href="assets/storm-pixel.webp">
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="choices.css">
+<link rel="stylesheet" href="yun.css">
+<link rel="stylesheet" href="visitor.css">
+<link rel="stylesheet" href="bolt-game.css">
+</head>
+<body class="handheld">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="xp-bolt" viewBox="0 0 16 20"><path fill="currentColor" d="M5 0h10v3h-2v3h-2v1h5v4h-2v2h-2v2h-2v2H8v2H6v1H3v-4h1v-4H0V9h1V7h1V5h1V3h2Z"/><path fill="var(--charge,#ffe630)" d="M6 2h6v1h-1v2h-1v2H8v2h6v1h-2v2h-2v2H8v2H6v-1h1v-5H3V8h1V6h1V4h1Z"/></symbol>
+ <symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h17m-8-8 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+ <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 6 9 7 9-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+ <symbol id="spark" viewBox="0 0 60 64"><path fill="currentColor" d="M30 0C34 23 35 26 60 32C35 36 34 40 30 64C25 41 23 36 0 32C24 27 25 23 30 0Z"/></symbol>
+ <symbol id="star" viewBox="0 0 54 54"><path d="M27 0v54M0 27h54M8 8l38 38M46 8 8 46" stroke="currentColor" stroke-width="9"/></symbol>
+ <symbol id="pad" viewBox="0 0 32 24"><path fill="currentColor" fill-rule="evenodd" d="M8 2h16c3 0 4 2 5 5l2 9c1 6-4 8-7 5l-4-4h-8l-4 4c-4 3-8 1-7-5l2-9c1-3 2-5 5-5Zm0 5v2H6v3h2v2h3v-2h2V9h-2V7H8Zm15 1a1.6 1.6 0 1 0 3.2 0A1.6 1.6 0 0 0 23 8Zm-4 4a1.6 1.6 0 1 0 3.2 0A1.6 1.6 0 0 0 19 12Z"/></symbol>
+</svg>
+<header class="header">
+ <div class="wrap headrow">
+  <div class="player-side">
+  <a href="#home" class="brand" aria-label="阿云 AYUN Home"><img src="assets/storm-pixel.webp" alt="" width="50" height="50"><b>AYUN.</b></a>
+  <div class="xp-wrap">
+   <button id="xp" type="button" aria-haspopup="dialog" aria-controls="save-slot">
+    <svg aria-hidden="true"><use href="#xp-bolt"/></svg>
+    <span class="xp-stats"><span class="xp-line"><b id="xp-level">LV.01</b><span id="xp-count">0 XP</span></span>
+    <span class="meter" aria-hidden="true"><i></i></span></span>
+   </button>
+   <span id="xp-gain" role="status" aria-live="polite"></span>
+  </div>
+  </div>
+  <nav id="nav" aria-label="Menu">
+   <a href="#home" aria-current="page"><span data-en="Home">首页</span></a>
+   <a href="#works"><span data-en="Projects">作品集</span></a>
+   <a href="#about"><span data-en="About me">关于我</span></a>
+  </nav>
+  <div class="util">
+   <button class="locale" type="button" aria-label="Switch to English"><span>中</span><i>/</i><span>EN</span></button>
+   <button class="contact" type="button" data-contact><span data-en="Contact">联系我</span><svg><use href="#arr"/></svg></button>
+   <button id="menu" aria-label="菜单" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+  </div>
+ </div>
+</header>
+
+<main id="home">
+ <noscript>请启用 JavaScript 浏览作品和掌机游戏。 / Enable JavaScript to view the portfolio and game.</noscript>
+ <section class="hero">
+  <div class="wrap hero-inner">
+   <div class="lead">
+    <div class="hello"><svg><use href="#pad"/></svg><span data-en="HEY, I’M AYUN!">你好，我是阿云！</span></div>
+    <h1 aria-label="Technical Artist">
+     <svg id="title-type" viewBox="0 0 608 214" role="img" aria-label="Technical Artist"></svg>
+
+    </h1>
+    <p data-en="A game technical artist focused on stylized rendering and real-time VFX.">游戏技术美术师，专注于风格化渲染与实时特效。</p>
+    <div class="cta-line"><a class="action" href="#works"><span data-en="Explore projects">浏览作品</span><svg><use href="#arr"/></svg></a>
+
+    </div>
+   </div>
+   <button id="stage" class="arcade-trigger" type="button" aria-controls="arcade arcade-controls" aria-label="接闪电 · 打开掌机小游戏"></button>
+  </div>
+  <div id="arcade" role="region" aria-label="接闪电" hidden>
+   <canvas id="bolt-sky" aria-hidden="true"></canvas>
+   <div class="wrap bolt-hud">
+    <div class="bolt-stat"><span data-en="Score">得分</span><b id="bolt-score">00</b></div>
+    <div class="bolt-stat bolt-record"><span data-en="Best">最高</span><b class="arcade-best">00</b></div>
+    <div class="bolt-track" aria-hidden="true"><i></i></div>
+    <div class="bolt-speed" title="下落速度"><svg viewBox="0 0 26 18" aria-hidden="true"><path fill="currentColor" d="M0 1h6l6 8-6 8H0l6-8zM10 1h6l6 8-6 8h-6l6-8z"/></svg><b id="bolt-rate">1.0×</b></div>
+    <div class="bolt-stat bolt-clock"><span data-en="Time">时间</span><b id="bolt-time">15.0</b><i>s</i></div>
+   </div>
+   <div class="bolt-message">
+    <h2 id="bolt-title"></h2>
+    <span id="bolt-count" role="timer" aria-live="polite" aria-atomic="true"></span>
+    <p id="bolt-tip" role="status"></p>
+    <button type="button" id="to-save" data-en="Your save" hidden>查看存档</button>
+   </div>
+  </div>
+ </section>
+ <div class="strip">
+  <div id="tape" aria-hidden="true"></div>
+  <div id="arcade-controls" class="wrap" role="group" aria-label="游戏操控" hidden>
+   <div class="bolt-label"><svg aria-hidden="true"><use href="#pad"/></svg><strong data-en="Bolt Drop">接闪电</strong><span id="round-info"></span></div>
+   <div class="bolt-keys">
+    <button type="button" class="bolt-move" data-dir="-1" aria-keyshortcuts="ArrowLeft A"><svg aria-hidden="true"><use href="#arr"/></svg><kbd>A</kbd></button>
+    <button type="button" id="bolt-main" aria-keyshortcuts="Space"><i aria-hidden="true"></i><span>开始游戏</span></button>
+    <button type="button" class="bolt-move" data-dir="1" aria-keyshortcuts="ArrowRight D"><kbd>D</kbd><svg aria-hidden="true"><use href="#arr"/></svg></button>
+   </div>
+   <button id="arcade-exit" type="button" aria-keyshortcuts="Escape"><span data-en="Exit game">退出游戏</span><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+ </div>
+ <section class="wrap works" id="works">
+   <div class="worktop">
+    <h2 class="heading"><svg aria-hidden="true"><use href="#star"/></svg><span data-en="Selected works">精选作品</span><small>SELECTED WORKS</small></h2>
+    <div class="filters" role="group" aria-label="Filter projects">
+     <button data-filter="all" aria-pressed="true" data-en="All">全部</button>
+     <button data-filter="env" aria-pressed="false" data-en="Worlds">场景</button>
+     <button data-filter="char" aria-pressed="false" data-en="Character">角色</button>
+     <button data-filter="fx" aria-pressed="false" data-en="VFX">特效</button>
+    </div>
+   </div>
+   <div id="gallery"></div>
+ </section>
+ <section id="about">
+  <div class="wrap bio">
+   <div class="signature" aria-hidden="true">
+    <span>AYUN.</span>
+    <img src="assets/storm-pixel.webp" alt="">
+    <svg class="sig-1"><use href="#spark"/></svg><svg class="sig-2"><use href="#spark"/></svg>
+   </div>
+   <div class="bio-copy">
+    <div class="minor"><i></i> PLAYER PROFILE</div>
+    <h2 data-en="I’m Ayun.">我是阿云。</h2>
+    <p data-en="I’m a technical artist for games. The character 雲 on the console means cloud. The little thundercloud is my pixel signature.">我做游戏技术美术。掌机上的「雲」取自我的名字，屏幕里的乌云闪电是我的像素签名。</p>
+    <button class="action" data-contact><span data-en="Get in touch">联系我</span><svg><use href="#arr"/></svg></button>
+   </div>
+  </div>
+ </section>
+</main>
+<main id="detail" hidden tabindex="-1"></main>
+<footer><div class="wrap"><span><span class="credit">© AYUN</span> <b>✦</b> <span data-en="Portfolio concept · Fictional projects">作品集样稿 · 虚构项目</span></span><a href="#home"><span data-en="Back home">返回首页</span><svg><use href="#arr"/></svg></a></div></footer>
+
+<dialog id="contact-card" aria-labelledby="contact-title">
+ <div class="contact-head"><span><svg><use href="#pad"/></svg> PLAYER 01</span><button aria-label="关闭" data-close><svg><use href="#close"/></svg></button></div>
+ <h2 id="contact-title" data-en="Let’s talk!">保持联系！</h2>
+ <p data-en="Portfolio draft · Sample email">作品集样稿 · 示例邮箱</p>
+ <div class="address"><span>hello@ayun.example</span><button id="copy" type="button" data-en="Copy">复制</button></div>
+ <div id="copy-result" role="status"></div>
+</dialog>
+<div class="shutter" aria-hidden="true"><div></div><div></div><div></div></div>
+<dialog id="save-slot" class="player-panel" aria-labelledby="slot-title">
+ <div class="slot-head"><h2 id="slot-title" data-en="Your save">访客存档</h2><button type="button" class="panel-close" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+ <div id="save-stats"></div>
+ <div class="slot-label"><span data-en="Projects">作品浏览</span><span id="save-progress"></span></div>
+ <div id="save-projects"></div>
+ <p data-en="Earn 20 XP the first time you open each project.">每件作品首次打开可获得 20 XP。</p>
+ <button type="button" id="slot-play" class="play-row"><svg aria-hidden="true"><use href="#pad"/></svg><span data-en="Catch the bolts">掌机接闪电</span><span id="save-bolts"></span><svg aria-hidden="true"><use href="#arr"/></svg></button>
+ <p data-en="Earn 2 XP per bolt for the first 10 you catch, across all rounds.">累计前 10 枚闪电，每枚可获得 2 XP。</p>
+ <div class="slot-end" id="slot-end"></div>
+</dialog>
+<script>const identity={roman:"AYUN",title:document.title};</script>
+<script src="bolt-sky.js"></script>
+<script src="bolt-game.js"></script>
+<script src="visitor.js"></script>
+<script>'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const icon=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const fine=matchMedia('(hover:hover) and (pointer:fine)');
+const projects=[
+ {id:'express',title:'逐浪特快',en:'Solar Express',kind:'env',tags:['Unreal Engine 5','Blender','HLSL'],color:'#77ddff',
+  zh:'盛夏的第一班列车沿海岸线驶向小镇，越过浅滩与风车，把一整片蓝色留在身后。',
+  desc:'The first train of summer winds past shoals and turbines on its way into town, leaving a stretch of blue in its wake.'},
+ {id:'relay',title:'余晖信使',en:'Last Relay',kind:'char',tags:['Blender','Substance 3D','Toon Shader'],color:'#ffa675',
+  zh:'日落前，救援机器人收到了最后一封来信。旧漆、围巾和一对不太对称的耳朵，记录着它走过的旅程。',
+  desc:'A rescue robot picks up one last message before sunset. Worn enamel, a windblown scarf and mismatched ears tell the story of its travels.'},
+ {id:'moon',title:'纸月神社',en:'Paper Moon',kind:'env',tags:['Unreal Engine 5','Niagara','Lumen'],color:'#f88f96',
+  zh:'月光铺满水面，朱红的鸟居在倒影中连成一条小路。旅人踏着风里的纸片，走向神社深处。',
+  desc:'Moonlight fills the water. Reflections of vermilion gates form a path, and a lone traveler follows the drifting paper toward the shrine.'},
+ {id:'slip',title:'零度追击',en:'Slipstream',kind:'fx',tags:['Unity','VFX Graph','Shader Graph'],color:'#c2a2ff',
+  zh:'一场深夜的高架追逐。车尾擦过霓虹灯带，烟雾与电弧在急转弯的一瞬间划开夜色。',
+  desc:'A midnight chase above the city. As the car cuts across a ribbon of neon, drifting smoke and electric arcs light up the turn.'}
+];
+const labels={env:['场景渲染','Environment'],char:['角色渲染','Character'],fx:['实时特效','Real-time VFX']};
+const num=p=>String(projects.indexOf(p)+1).padStart(2,'0');
+let en=false,filter='all',current=null,transitioning=false,origin=null;
+const t=(zh,eng)=>en?eng:zh;
+const player=window.installVisitor({projects,t,showHome(){
+ if(current || (location.hash && location.hash!=='#home')){
+  try{history.pushState(null,'','#home')}catch{location.hash='home'}
+  route('#home');
+ }
+ window.scrollTo({top:0,behavior:'instant'});
+}});
+const glyphs={
+ T:[66,'M0 0H66V21H45V94H21V21H0Z'],
+ E:[58,'M0 0H58V20H24V37H54V56H24V74H58V94H0Z'],
+ C:[66,'M20 0H46Q66 0 66 20V37H42V24Q42 19 37 19H29Q24 19 24 24V70Q24 75 29 75H37Q42 75 42 70V57H66V74Q66 94 46 94H20Q0 94 0 74V20Q0 0 20 0Z'],
+ H:[68,'M0 0H24V36H44V0H68V94H44V57H24V94H0Z'],
+ N:[69,'M0 0H24L47 49V0H69V94H46L22 44V94H0Z'],
+ I:[24,'M0 0H24V94H0Z'],
+ A:[74,'M0 94L18 0H56L74 94H49L47 78H27L24 94ZM30 59H44L37 18Z'],
+ L:[55,'M0 0H24V73H55V94H0Z'],
+ R:[68,'M0 0H46Q66 0 66 19V38Q66 50 55 55L69 94H43L32 60H24V94H0ZM24 19V41H36Q42 41 42 35V24Q42 19 36 19Z'],
+ S:[66,'M20 0H45Q65 0 65 20V30H42V24Q42 19 37 19H28Q23 19 23 24V28Q23 32 29 34L50 41Q66 46 66 61V74Q66 94 46 94H20Q0 94 0 74V63H24V70Q24 75 29 75H37Q42 75 42 70V66Q42 61 36 59L16 52Q0 47 0 32V20Q0 0 20 0Z'],
+ '.':[24,'M0 72H24V94H0Z']
+};
+function word(text,x,y,scale){
+ let at=0;
+ const pieces=Array.from(text).map(letter=>{
+  let [width,d]=glyphs[letter],start=at;
+  at+=width+5;
+  return '<path fill-rule="evenodd" transform="translate('+start+' 0)" d="'+d+'"/>';
+ });
+ return '<g transform="translate('+x+' '+y+') scale('+scale+') skewX(-11)">'+pieces.join('')+'</g>';
+}
+$('#title-type').innerHTML=word('TECHNICAL',19,0,1)+word('ARTIST',22,102,1.18);
+let sequence=['TECHNICAL ART','REALTIME VFX','STYLIZED RENDERING','GAME ART','SHADERS','MOTION DESIGN','TECHNICAL ART','REALTIME VFX','STYLIZED RENDERING','GAME ART','SHADERS','MOTION DESIGN'];
+$('#tape').innerHTML=('<div class="sequence">'+sequence.map((n,i)=>icon(['star','pad','spark'][i%3])+'<span>'+n+'</span>').join('')+'</div>').repeat(2);
+
+function tags(p){return '<div class="tags">'+[t(...labels[p.kind]),...p.tags].map(s=>'<span>'+s+'</span>').join('')+'</div>'}
+function cards(){
+ $('#gallery').innerHTML=projects.map(p=>'<a class="card" data-kind="'+p.kind+'" id="work-'+p.id+'" href="#project/'+p.id+'"><div class="pic"><img decoding="sync" width="1672" height="941" src="assets/'+p.id+'.webp" alt="'+t(p.title,p.en)+'"><span class="code">#'+num(p)+'</span><span class="open-icon">'+icon('arr')+'</span></div><div class="cardcopy"><div class="card-title"><div><h3>'+t(p.title,p.en)+'</h3><small>'+t(p.en.toUpperCase(),p.title)+'</small></div>'+icon('arr')+'</div>'+tags(p)+'</div></a>').join('');
+ updateFilter(false);
+ player.refresh();
+ $$('.pic').forEach(pic=>{
+   const cursor=pic.querySelector('.open-icon');
+   const follow=e=>{
+    if(!fine.matches||motion.matches||e.pointerType!=='mouse')return;
+    const r=pic.getBoundingClientRect(),pad=cursor.offsetWidth/2+4;
+    const pos=(val,limit)=>Math.max(pad,Math.min(limit-pad,val))+'px';
+    cursor.style.setProperty('--cx',pos(e.clientX-r.left,r.width));
+    cursor.style.setProperty('--cy',pos(e.clientY-r.top,r.height));
+   };
+   pic.onpointerenter=follow;
+   pic.onpointermove=follow;
+ });
+}
+function updateFilter(animate){
+ $$('.filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===filter));
+ let j=0;
+ $$('.card').forEach(c=>{
+  c.hidden=filter!=='all'&&c.dataset.kind!==filter;
+  if(animate&&!c.hidden&&!motion.matches)c.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:340,delay:45*j++,fill:'backwards',easing:'cubic-bezier(.2,.75,.25,1)'});
+ });
+}
+$$('.filters button').forEach(b=>b.onclick=()=>{
+ if(filter===b.dataset.filter)return;
+ filter=b.dataset.filter;updateFilter(true);
+});
+function detail(p){
+ const next=projects[(projects.indexOf(p)+1)%projects.length];
+ $('#detail').innerHTML='<article class="wrap"><div class="art-top"><a class="art-return" href="#works">'+icon('arr')+t('作品集','Projects')+'</a><span>PROJECT &nbsp; '+num(p)+' / 04</span></div>'+
+  '<figure class="art-frame"><img src="assets/'+p.id+'.webp" width="1672" height="941" alt="'+t(p.title,p.en)+'"></figure>'+
+  '<div class="art-info"><div><h1 class="art-title">'+t(p.title,p.en)+'<small>'+t(p.en.toUpperCase(),p.title)+'</small></h1>'+tags(p)+'</div><p>'+t(p.zh,p.desc)+'</p></div>'+
+  '<a href="#project/'+next.id+'" class="art-nav"><img src="assets/'+next.id+'.webp" alt=""><div><span>'+t('下一件作品','NEXT PROJECT')+'</span><b>'+t(next.title,next.en)+'</b></div>'+icon('arr')+'</a></article>';
+ document.title=t(p.title,p.en)+' — '+identity.roman;
+}
+const setActive=section=>$$('#nav a').forEach(a=>{
+ if(section===a.hash)a.setAttribute('aria-current','page');
+ else a.removeAttribute('aria-current');
+});
+function track(){
+ if(current){setActive('#works');return}
+ const cut=innerHeight*.4;
+ const atEnd=scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-4;
+ setActive(scrollY<2?'#home':$('#about').getBoundingClientRect().top<cut||atEnd?'#about':$('#works').getBoundingClientRect().top<cut?'#works':'#home');
+}
+function goSection(hash,smooth){
+ const el=hash==='#about'?$('#about'):hash==='#works'?$('#works'):$('#home');
+ const top=el===$('#home')?0:Math.round(el.getBoundingClientRect().top+scrollY-$('.header').offsetHeight+1);
+ window.scrollTo({top,behavior:smooth&&!motion.matches?'smooth':'instant'});
+}
+function route(hash,restore=false){
+ player.exit(false);
+ const p=projects.find(o=>hash==='#project/'+o.id);
+ const last=current;
+ current=p||null;
+ $('#home').hidden=!!p;$('#detail').hidden=!p;
+ if(p){
+  detail(p);player.visit(p.id);window.scrollTo(0,0);$('#detail').focus({preventScroll:true});
+  if(!motion.matches){
+    $$('.art-frame,.art-info,.art-nav').forEach((node,i)=>node.animate([{opacity:.4,translate:'0 20px'},{opacity:1,translate:'0 0'}],{duration:440,delay:80*i,easing:'cubic-bezier(.16,.8,.2,1)',fill:'backwards'}));
+  }
+ }else{
+  document.title=identity.title;
+  if(last&&restore&&origin){
+   const from=$('#work-'+origin.id);
+   if(from&&!from.hidden){
+    window.scrollTo({top:Math.max(0,scrollY+from.getBoundingClientRect().top-origin.offset),behavior:'instant'});
+    from.focus({preventScroll:true});
+   }else goSection('#works',false);
+  }else goSection(hash,!last);
+  if(last)$('#detail').replaceChildren();
+ }
+ track();
+}
+function shutter(run){
+ if(transitioning||motion.matches){run();return}
+ transitioning=true;
+ const layers=$$('.shutter>div');
+ const curtain=$('.shutter');
+ curtain.classList.add('on');
+ let done=false;
+ const change=()=>{if(!done){done=true;run()}};
+ let out=layers.map((el,i)=>el.animate([{transform:'translateX(-102%)'},{transform:'translateX(0)'}],{duration:225,delay:i*31,fill:'both',easing:'cubic-bezier(.64,0,.24,1)'}));
+ Promise.all(out.map(a=>a.finished)).then(()=>{
+  change();
+  return Promise.all(layers.map((el,i)=>el.animate([{transform:'translateX(0)'},{transform:'translateX(102%)'}],{duration:290,delay:i*24,fill:'forwards',easing:'cubic-bezier(.72,0,.2,1)'}).finished));
+ }).finally(()=>{
+  change();curtain.classList.remove('on');layers.forEach(layer=>layer.getAnimations().forEach(a=>a.cancel()));transitioning=false;
+ });
+}
+function toggleMenu(open){
+ $('#menu').setAttribute('aria-expanded',open);
+ $('#nav').classList.toggle('open',open);
+}
+$('#menu').onclick=()=>toggleMenu(!$('#nav').classList.contains('open'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#menu'))toggleMenu(false);
+ const a=e.target.closest('a[href^="#"]');
+ if(!a||e.shiftKey||e.metaKey||e.ctrlKey||e.altKey)return;
+ e.preventDefault();if(transitioning)return;
+ const target=a.hash;
+ if(!current&&a.classList.contains('card')){
+  origin={offset:a.getBoundingClientRect().top,id:target.split('/')[1]};
+ }
+ const restore=a.classList.contains('art-return');
+ if(current&&target==='#works'&&!restore)origin=null;
+ const navigate=()=>{
+  if(location.hash!==target){
+   try{history.pushState(null,'',target)}catch{location.hash=target}
+  }
+  route(target,restore);
+ };
+ if(current||target.startsWith('#project/'))shutter(navigate);else navigate();
+});
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+window.addEventListener('popstate',()=>{
+ const dest=location.hash;
+ if(current||dest.startsWith('#project/'))shutter(()=>route(dest,true));
+ else route(dest);
+});
+window.addEventListener('scroll',track,{passive:true});
+window.addEventListener('resize',track);
+$('.locale').onclick=()=>{
+ en=!en;document.documentElement.lang=en?'en':'zh-CN';
+ $('.locale').setAttribute('aria-label',t('Switch to English','切换至中文'));
+ $('#menu').setAttribute('aria-label',t('菜单','Menu'));
+ $('[data-close]').setAttribute('aria-label',t('关闭','Close'));
+ $$('[data-en]').forEach(n=>{if(!n.dataset.zh)n.dataset.zh=n.textContent;n.textContent=en?n.dataset.en:n.dataset.zh});
+ cards();if(current)detail(current);track();
+};
+const modal=$('#contact-card');
+$$('[data-contact]').forEach(button=>button.onclick=()=>{
+ player.pause();
+ $('#copy-result').textContent='';
+ modal.showModal();document.body.classList.add('modal-open');
+});
+$('[data-close]').onclick=()=>modal.close();
+modal.onclick=e=>{
+ const r=modal.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();
+};
+modal.onclose=()=>document.body.classList.remove('modal-open');
+$('#copy').onclick=async()=>{
+ const address=$('.address span');
+ let ok=false;
+ try{await navigator.clipboard.writeText(address.textContent);ok=true}
+ catch{
+  const range=document.createRange();range.selectNodeContents(address);
+  getSelection().removeAllRanges();getSelection().addRange(range);
+  try{ok=document.execCommand('copy')}catch{}
+ }
+ $('#copy-result').textContent=ok?t('示例邮箱已复制','Sample address copied'):t('地址已选中，请手动复制。','Select the address to copy it.');
+};
+const hero=$('.hero');
+hero.addEventListener('pointermove',e=>{
+ if(!fine.matches||motion.matches)return;
+ const rect=hero.getBoundingClientRect();
+ hero.style.setProperty('--mx',(e.clientX/rect.width-.5)*2);
+ hero.style.setProperty('--my',((e.clientY-rect.top)/rect.height-.5)*2);
+},{passive:true});
+hero.onpointerleave=()=>{hero.style.setProperty('--mx',0);hero.style.setProperty('--my',0)};
+cards();
+if(location.hash.startsWith('#project/'))route(location.hash);
+else if(location.hash==='#works'||location.hash==='#about')goSection(location.hash,false);
+track();
+if(!current&&!motion.matches&&scrollY<30){
+ ['.hello','#title-type','.lead p','.cta-line','#stage'].forEach((sel,i)=>{
+  const item=$(sel);if(!item)return;
+  item.animate([{opacity:0,translate:i>=5?'24px 16px':'0 15px'},{opacity:1,translate:'0 0'}],{duration:i>4?640:450,easing:'cubic-bezier(.17,.75,.25,1)',delay:[0,60,245,130,190,65,115,320][i],fill:'backwards'});
+ });
+}
+</script>
+<script src="handheld.js"></script>
+<script>window.mountHandheld(document.getElementById('stage'));</script>
+<script>(function speedPanel(){
+  if(new URLSearchParams(location.search).get('speed')!=='1')return;
+  window.addEventListener('load',()=>setTimeout(()=>{
+    const nav=performance.getEntriesByType('navigation')[0];
+    if(!nav)return;
+    const t=ms=>ms>0?(ms/1000).toFixed(2)+' s':'—';
+    const fcp=performance.getEntriesByName('first-contentful-paint')[0];
+    const box=document.createElement('aside');
+    box.setAttribute('aria-label','本次加载测速');
+    box.style.cssText='position:fixed;bottom:12px;right:12px;z-index:20;padding:14px 18px 12px;color:#faf9ef;background:#131410;border:1px solid #3d4038;border-radius:12px;font:600 13px/1.6 Arial,sans-serif;box-shadow:0 4px 20px #0002;max-width:calc(100vw - 24px)';
+    const records=[['首字节',nav.responseStart],['首次显示内容',fcp?.startTime],['页面加载完成',nav.loadEventEnd]];
+    const loaded=picturesLoaded();
+    box.innerHTML='<button type="button" aria-label="关闭测速" style="float:right;color:inherit;line-height:1;font-size:21px;margin-left:24px">×</button><b style="color:#b8fa39">AYUN.  /  本次测速</b><div style="margin:6px 0">'+
+      records.map(([name,time])=>'<div style="display:flex;justify-content:space-between;gap:24px"><span>'+name+'</span><span style="font-variant-numeric:tabular-nums">'+t(time)+'</span></div>').join('')+
+      '</div><small style="color:#cfd0c6">作品封面 '+loaded+' / 4　·　结果可能含缓存</small>';
+    box.querySelector('button').onclick=()=>box.remove();
+    document.body.appendChild(box);
+  },150),{once:true});
+  function picturesLoaded(){
+    return Array.from(document.querySelectorAll('#gallery img')).filter(i=>i.complete&&i.naturalWidth>0).length;
+  }
+})();</script>
+</body>
+</html>

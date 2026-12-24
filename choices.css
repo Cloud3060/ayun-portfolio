@@ -1,0 +1,19 @@
+.hero:before{opacity:.22}
+.hero .hello{transform:none;border:0;background:none;padding:0;gap:.6em;margin-left:0;font-size:clamp(16px,1.46vw,24px);letter-spacing:-.035em}
+.hero .hello svg{transform:none}
+.hero .hello:before,.hero .hello:after,.strip{display:none}
+.hero .lead h1{margin-top:3.2%}
+.hero .lead .life{display:none}
+.hero .lead h1:after{content:'';display:block;position:absolute;left:76%;bottom:.2%;height:12%;width:4.8%;background:var(--lime);transform:skewX(-11deg)}
+.hero-inner{height:clamp(460px,41.5vw,690px)}
+#stage{width:52%;height:auto;top:50%;right:-2.7%;bottom:auto;position:absolute;aspect-ratio:1.25;transform:translateY(-50%);pointer-events:none}
+#stage>div,.viewbox{position:relative;width:100%;height:100%}
+@media(max-width:970px){
+ .hero-inner{height:clamp(395px,46vw,505px)}
+}
+@media(max-width:700px){
+ .hero-inner{height:auto;padding-top:28px}
+ .hero .lead .hello{font-size:15px}
+ .hero .lead h1{margin-top:14px}
+ #stage{position:relative;width:96%;max-width:445px;margin:3vw auto 2vw;right:auto;top:auto;transform:none}
+}

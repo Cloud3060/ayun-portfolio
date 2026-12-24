@@ -1,0 +1,41 @@
+/* The console, site mark and screen transition share one two-colour sprite. */
+.brand {gap:4px}
+.brand img {aspect-ratio:1;object-fit:contain}
+.brand b {white-space:nowrap;letter-spacing:-.06em}
+.brand b span {color:inherit}
+.hero .hello:lang(zh-CN) {font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-style:normal;font-weight:900;letter-spacing:.015em;gap:.52em;line-height:1.5}
+.hero .hello:lang(zh-CN) span {transform:skewX(-6deg)}
+.shutter>div:last-child {background:var(--ink)}
+.shutter>div:last-child:before {background-image:url(assets/storm-pixel.webp)}
+.signature {min-width:0}
+.signature span {font-size:clamp(75px,11.2vw,175px);-webkit-text-stroke:.023em var(--ink);letter-spacing:-.075em;transform:rotate(-9deg) skewX(-4deg)}
+.signature img {right:9%;top:-57%;width:22%;transform:rotate(12deg)}
+.sig-1 {top:-22%;left:1%;width:10%}
+[data-nick="wuyun"] .signature span {font-size:min(8.3vw,134px)}
+[data-nick="yunzai"] .signature span {font-size:min(8.1vw,131px)}
+.bio h2 {letter-spacing:-.036em}
+.bio-copy p {text-wrap:pretty}
+:lang(en) .address {font-size:clamp(16px,1.9vw,22px)}
+body.handheld .strip {display:flex}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .hero #stage .hh-machine {transform:translate(calc(var(--mx,0) * 5px),calc(var(--my,0) * 3px)) rotate(calc(var(--mx,0) * 1deg));transition:transform .5s var(--speed)}
+}
+@media(max-width:700px){
+ .signature span{font-size:min(21vw,105px)}
+ [data-nick="wuyun"] .signature span,[data-nick="yunzai"] .signature span{font-size:min(16vw,80px)}
+ [data-nick="wuyun"] .brand b,[data-nick="yunzai"] .brand b{font-size:clamp(17px,5.5vw,24px)}
+ .bio-copy p{line-height:1.8}
+}
+@media(max-width:400px){
+ .util {gap:10px}
+ .brand {gap:2px}
+ .brand b {font-size:22px}
+ .address {flex-wrap:wrap}
+}
+@media(max-width:359px){
+ .brand b{font-size:19px}
+ .brand img{width:29px}
+ .util .contact{padding-inline:7px}
+ .util{gap:8px}
+ .lead p:lang(zh-CN){max-width:17em;text-wrap:balance}
+}
